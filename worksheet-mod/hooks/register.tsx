@@ -14,20 +14,36 @@ const RULE = {
   id: 'worksheet:rule',
   scope: 'session',
   text: [
-    'Decision worksheet: when a reply would ask the user to decide on 5 or more items, or when the user asks for the worksheet,',
-    `call ${TOOL} with the items instead of listing them in the text. Keep ids stable across calls (a1, a2, ...).`,
+    'Decision worksheet: when a reply would ask the user to decide on 3 to 7 items, or when the user asks for the worksheet,',
+    `call ${TOOL} with the items instead of listing them in the text. Keep ids stable across calls (a1, a2, ...). Beyond 7 items, do not call it: ask the user whether they approve switching to the decision artifact.`,
     'Each item: id, group (subject), status (à trancher, ouvert, contradiction), title, body (stakes, causes, consequences, and your recommendation). Never send settled items (acté): the user wants only open questions. Give a line a new id when its question changes.',
-    'The user answers in the pane. Read the answers back with the same tool and no items. For sprawling or complex decision sets, publish the artifact worksheet instead.',
+    'The user answers in the pane. Read the answers back with the same tool and no items. The artifact worksheet is published only after the user approves it.',
   ].join(' '),
 } as const
 
 const hasField = (item: Item) => item.status !== 'acté'
 
-async function clear($: Parameters<typeof update>[0]) {
+type Engine = Parameters<typeof update>[0]
+
+// every session shares the store: each one writes under its own keys, never under another's
+const KEPT_SESSIONS = 20
+const load = async ($: Engine, name: 'items' | 'answers') => $.store.get(`${name}:${await $.session.id()}`)
+const store = async ($: Engine, name: 'items' | 'answers', value: Item[] | Answers) =>
+  $.store.set(`${name}:${await $.session.id()}`, value)
+
+async function clear($: Engine) {
   await update($, items, () => [])
   await update($, answers, () => ({}))
-  await $.store.set('items', [])
-  await $.store.set('answers', {})
+  await $.store.delete(`items:${await $.session.id()}`)
+  await $.store.delete(`answers:${await $.session.id()}`)
+}
+
+async function dropOldSessions($: Engine) {
+  const keys = (await $.store.keys()).filter(key => /^(items|answers):/.test(key))
+  const sessions = [...new Set(keys.map(key => key.slice(key.indexOf(':') + 1)))]
+  const old = new Set(sessions.slice(0, -KEPT_SESSIONS))
+  old.delete(await $.session.id())
+  for (const key of keys) if (old.has(key.slice(key.indexOf(':') + 1))) await $.store.delete(key)
 }
 
 export const register: Register = on => {
@@ -59,8 +75,9 @@ export const register: Register = on => {
         },
       },
     })
-    const saved = await $.store.get('answers')
-    const kept = await $.store.get('items')
+    await dropOldSessions($)
+    const saved = await load($, 'answers')
+    const kept = await load($, 'items')
     await update($, answers, () => (saved ?? {}) as Answers)
     await update($, items, () => (kept ?? []) as Item[])
 
@@ -93,20 +110,20 @@ export const register: Register = on => {
       const changed = given.filter(g => before.some(b => b.id === g.id && b.title !== g.title)).map(g => g.id)
       if (changed.length > 0) {
         await update($, answers, all => Object.fromEntries(Object.entries(all).filter(([id]) => !changed.includes(id))))
-        const kept = Object.fromEntries(Object.entries(((await $.store.get('answers')) ?? {}) as Answers).filter(([id]) => !changed.includes(id)))
-        await $.store.set('answers', kept)
+        const kept = Object.fromEntries(Object.entries(((await load($, 'answers')) ?? {}) as Answers).filter(([id]) => !changed.includes(id)))
+        await store($, 'answers', kept)
       }
       const ids = new Set(given.map(i => i.id))
       const merged = [...before.filter(i => !ids.has(i.id)), ...given]
       await update($, items, () => merged)
-      await $.store.set('items', merged)
+      await store($, 'items', merged)
       await $.ui.open({ id: PANE, title: 'Worksheet', focus: true, closeOnEscape: true, rows: 24 })
 
       return { result: `Pane shows ${merged.length} items. Read the answers by calling this tool with no items.` }
     }
-    const saved = ((await $.store.get('answers')) ?? {}) as Answers
-    // answers are delivered once: the worksheet starts empty for the next round
-    await clear($)
+    const saved = ((await load($, 'answers')) ?? {}) as Answers
+    // answers are delivered once, then the worksheet starts empty; a read made too early keeps the questions
+    if (Object.keys(saved).length > 0) await clear($)
 
     return { result: JSON.stringify(saved) }
   })
@@ -116,13 +133,13 @@ export const register: Register = on => {
     // typing only writes the store: updating the atom redraws the pane and the redraw overwrites keystrokes in flight (fast dictation)
     const keep = async (id: string, text: string) => {
       if (text === '') return
-      const all = { ...((await $.store.get('answers')) ?? {}), [id]: text }
-      await $.store.set('answers', all)
+      const all = { ...((await load($, 'answers')) ?? {}), [id]: text }
+      await store($, 'answers', all)
     }
     const save = async (id: string, text: string) => {
       if (text === '') return
-      const all = { ...((await $.store.get('answers')) ?? {}), [id]: text } as Answers
-      await $.store.set('answers', all)
+      const all = { ...((await load($, 'answers')) ?? {}), [id]: text } as Answers
+      await store($, 'answers', all)
       await update($, answers, () => all)
       await update($, revs, r => ({ ...r, [id]: (r[id] ?? 0) + 1 }))
     }
