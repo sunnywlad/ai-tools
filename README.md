@@ -10,8 +10,8 @@ projets. Chaque dossier contient un outil et son propre README.
 - [decision-worksheet](decision-worksheet/) : découper un problème complexe en
   décisions atomiques, chacune avec sa propre conversation, au lieu d'une seule
   conversation linéaire.
-- [MiniVox](https://github.com/sunnywlad/whisper-writer-fr-streaming) : dictée vocale locale multilingue (langue détectée automatiquement), en
-  streaming, sur un portable sans GPU (moteur Parakeet, vocabulaire favorisé).
+- [MiniVox](https://github.com/sunnywlad/minivox) : dictée vocale en français, en direct, sans cloud,
+  sur un portable sans GPU (moteur TinyASR, 220 Mo de mémoire).
   Dépôt séparé.
 - [worksheet-mod](worksheet-mod/) : un volet de décision à côté du chat, avec
   un champ de réponse par question ouverte, que Claude relit d'un seul appel.
@@ -31,8 +31,8 @@ holds one tool and its own README.
 
 - [decision-worksheet](decision-worksheet/): break a complex problem into
   atomic decisions, each with its own conversation, instead of one linear chat.
-- [MiniVox](https://github.com/sunnywlad/whisper-writer-fr-streaming): local multilingual voice dictation (language auto-detected), streaming,
-  on a laptop with no GPU (Parakeet engine, favoured vocabulary). Separate
+- [MiniVox](https://github.com/sunnywlad/minivox): live French voice dictation, no cloud,
+  on a laptop with no GPU (TinyASR engine, 220 MB of memory). Separate
   repository.
 - [worksheet-mod](worksheet-mod/): a decision pane beside the chat, one answer
   field per open question, read back by Claude in a single call.
