@@ -1,6 +1,0 @@
-[submodule "codex-claude-bridge"]
-	path = codex-claude-bridge
-	url = git@github.com:sunnywlad/codex-bridge.git
-[submodule "claude-tokens_in_sessions"]
-	path = claude-tokens_in_sessions
-	url = git@github.com:sunnywlad/claude-tokens_in_sessions.git
