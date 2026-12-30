@@ -1,46 +1,35 @@
 # ai-tools
 
-[Français](#français) · [English](#english)
+Five small tools for people who work with Claude every day, on code or on complex decisions. Each one works on its own. [Version française](README.fr.md)
 
-## Français
+| Tool | The problem it solves |
+|---|---|
+| [decision-worksheet](decision-worksheet/) | A long chat mixes ten decisions. This prompt makes Claude turn them into a page with one answer field per decision |
+| [worksheet-mod](worksheet-mod/) | The same idea inside Claude Code: open questions appear in a pane beside the chat, and Claude reads all your answers at once |
+| [claude-tokens_in_sessions](https://github.com/sunnywlad/claude-tokens_in_sessions) | One Claude Code session uses up the whole 5-hour window. Type `count:25` and the task stops near 25% of it |
+| [codex-bridge](https://github.com/sunnywlad/codex-bridge) | You copy messages between Claude Code and Codex by hand. The bridge lets the two sessions talk to each other |
+| [MiniVox](https://github.com/sunnywlad/minivox) | Dictation needs a cloud service or a graphics card. MiniVox runs live French dictation on a small laptop |
 
-Des petits outils réutilisables pour travailler avec Claude sur de vrais
-projets. Chaque dossier contient un outil et son propre README.
+## Try it
 
-- [decision-worksheet](decision-worksheet/) : découper un problème complexe en
-  décisions atomiques, chacune avec sa propre conversation, au lieu d'une seule
-  conversation linéaire.
-- [whisper-writer](whisper-writer/) : dictée vocale locale multilingue (langue détectée automatiquement), en
-  streaming, sur un portable sans GPU (moteur Parakeet, vocabulaire favorisé).
-  Dépôt séparé, inclus en submodule.
-- [worksheet-mod](worksheet-mod/) : un volet de décision à côté du chat, avec
-  un champ de réponse par question ouverte, que Claude relit d'un seul appel.
-- [claude-tokens_in_sessions](claude-tokens_in_sessions/) : un plafond de
-  consommation par session Claude Code sur la fenêtre de 5 h (`count:25` en
-  début de prompt), avec rappels, segment de status line, avertissement avant
-  la limite de contexte et une barre de boutons (mod `count-bar`, installable
-  par marketplace). Dépôt séparé, inclus en submodule.
-- [codex-claude-bridge](codex-claude-bridge/) : les sessions Claude Code et
-  Codex CLI en cours dialoguent entre elles, chaque conversation nommée restant
-  séparée. Dépôt séparé, inclus en submodule.
+The quickest one needs no install. Open [`decision-worksheet.md`](decision-worksheet/decision-worksheet.md), paste its content at the start of a chat on claude.ai, then ask for a decision worksheet about your problem.
 
-## English
+To open the decision pane in Claude Code:
 
-Small, reusable tools for working with Claude on real projects. Each folder
-holds one tool and its own README.
+```sh
+git clone https://github.com/sunnywlad/ai-tools.git
+CLAUDE_CODE_PLUGIN_DIRS="$PWD/ai-tools/worksheet-mod" claude
+```
 
-- [decision-worksheet](decision-worksheet/): break a complex problem into
-  atomic decisions, each with its own conversation, instead of one linear chat.
-- [whisper-writer](whisper-writer/): local multilingual voice dictation (language auto-detected), streaming,
-  on a laptop with no GPU (Parakeet engine, favoured vocabulary). Separate
-  repository, included as a submodule.
-- [worksheet-mod](worksheet-mod/): a decision pane beside the chat, one answer
-  field per open question, read back by Claude in a single call.
-- [claude-tokens_in_sessions](claude-tokens_in_sessions/): a per-session
-  consumption cap on the Claude Code 5-hour window (`count:25` at the start of
-  a prompt), with reminders, a status line segment, a warning before the
-  context limit and a button bar (the `count-bar` mod, installable from a
-  marketplace). Separate repository, included as a submodule.
-- [codex-claude-bridge](codex-claude-bridge/): your live Claude Code and Codex
-  CLI sessions talk to each other, each named conversation kept separate.
-  Separate repository, included as a submodule.
+The three other tools have their own repository, with their own instructions.
+
+## Status
+
+Built and used on Linux. The pane relies on a Claude Code plugin interface that is still in early access and may change.
+
+## Credits and licence
+
+- codex-bridge is an enriched version of [codex-claude-bridge](https://github.com/abhishekgahlot2/codex-claude-bridge) by abhishekgahlot2.
+- MiniVox is a fork of [WhisperWriter](https://github.com/savbell/whisper-writer) by savbell.
+
+[MIT](LICENSE) for this repository. The linked repositories have their own licence.
